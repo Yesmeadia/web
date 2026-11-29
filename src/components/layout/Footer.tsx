@@ -7,6 +7,7 @@ const navLinks = [
   { href: "/about", label: "About Us" },
   { href: "/academic", label: "Academic" },
   { href: "/gpp", label: "YES GPP" },
+  { href: "/ec-yes", label: "EC YES" },
   { href: "/history", label: "History" },
   { href: "/events", label: "Events" },
   { href: "/milestone", label: "Milestone" },

@@ -226,9 +226,12 @@
       gap: 24px;
       padding: 28px 0;
 
-      .tr_program_media,
       .tr_program_details {
-        order: initial;
+        order: 1;
+      }
+
+      .tr_program_media {
+        order: 2;
       }
     }
 
@@ -238,6 +241,39 @@
       .tr_subtitle {
         text-align: left;
       }
+    }
+  }
+
+  @media (max-width: 640px) {
+    margin: 32px auto 0;
+    padding: 28px 12px 40px;
+    gap: 16px;
+
+    .logo_wrapper {
+      img {
+        max-width: 240px;
+      }
+
+      &--summit img {
+        max-width: 260px;
+      }
+    }
+
+    .tr_table_wrapper table {
+      font-size: 13px;
+
+      th,
+      td {
+        padding: 10px 8px;
+      }
+
+      th {
+        white-space: normal;
+      }
+    }
+
+    .tr_admin_grid .tr_admin_info p {
+      font-size: 15px;
     }
   }
 }

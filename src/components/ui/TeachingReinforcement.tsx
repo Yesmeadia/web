@@ -29,7 +29,6 @@ function ProgramImage({ src, alt, className = "", variant }: ProgramImageProps) 
         alt={alt}
         width={360}
         height={220}
-        priority
         className={className}
         onError={() => setHasError(true)}
       />
@@ -42,6 +41,7 @@ function ProgramImage({ src, alt, className = "", variant }: ProgramImageProps) 
       alt={alt}
       className={className}
       loading="lazy"
+      decoding="async"
       onError={() => setHasError(true)}
     />
   );
@@ -126,7 +126,7 @@ export default function TeachingReinforcement() {
         <div className="tr_program_media">
           <div className="tr_photo_box">
             <ProgramImage
-              src="/teaching_reinforcement/step_program.jpg"
+              src="/gpp/step.jpg"
               alt="STEP Training Program"
               variant="photo"
             />
@@ -176,7 +176,7 @@ export default function TeachingReinforcement() {
         <div className="tr_program_media">
           <div className="tr_photo_box">
             <ProgramImage
-              src="/teaching_reinforcement/ylift_program.jpg"
+              src="/gpp/ylift.jpg"
               alt="Y-LIFT Training Program"
               variant="photo"
             />
@@ -230,7 +230,7 @@ export default function TeachingReinforcement() {
         <div className="tr_program_media">
           <div className="tr_photo_box">
             <ProgramImage
-              src="/gpp/y_kot.jpg"
+              src="/gpp/y_knot.jpg"
               alt="Y-KNOT Training Program"
               variant="photo"
             />
@@ -241,7 +241,7 @@ export default function TeachingReinforcement() {
           <div className="tr_program_top">
             <div className="logo_wrapper">
               <ProgramImage
-                src="/yknot_logo.png"
+                src="/y-knot.png"
                 alt="Y-KNOT - Yesians' Keystone in Nurturing Outstanding Trainers"
                 variant="logo"
               />
@@ -281,7 +281,6 @@ export default function TeachingReinforcement() {
       {/* Administration Empowerment - P-SUMMIT */}
       <div className="tr_admin_section">
         <div className="tr_section_header">
-          <span className="tr_eyebrow">Leadership Congregation</span>
           <h2>Administration Empowerment</h2>
         </div>
 

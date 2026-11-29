@@ -11,9 +11,7 @@ const MarqueeCarousal = () => {
     "/owl_carousal/logos/anglorium.png",
     "/owl_carousal/logos/sensorium.png",
     "/owl_carousal/logos/victorium.png",
-        "/owl_carousal/logos/mathrubhasha.png", // duplicate for seamless looping
-    "/owl_carousal/logos/technorium.png",
-    "/owl_carousal/logos/anglorium.png",
+    "/owl_carousal/logos/fillah.png",
   ];
 
   return (
@@ -31,7 +29,6 @@ const MarqueeCarousal = () => {
               alt={`logo-${index}`}
               width={160}
               height={80}
-              style={{ objectFit: "contain", margin: "0 40px" }}
             />
           </div>
         ))}
