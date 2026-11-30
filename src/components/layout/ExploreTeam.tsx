@@ -8,7 +8,7 @@ const ExploreTeam = () => {
   const router = useRouter();
 
   const handleNavigate = () => {
-    router.push("/alumni");
+    router.push("/careers");
   };
 
   return (
@@ -19,20 +19,20 @@ const ExploreTeam = () => {
             {/* <span className="subtitle">Our Organization</span> */}
             <h2>The Team is Here</h2>
             <p>
-              In this nationwide educational network, we function as a single 
-              cohesive unit within a structured hierarchy—serving as Directors, 
-              Managers, and Educators. These positions exist to ensure the 
-              seamless operation of our mission. Internally, we respect our 
+              In this nationwide educational network, we function as a single
+              cohesive unit within a structured hierarchy—serving as Directors,
+              Managers, and Educators. These positions exist to ensure the
+              seamless operation of our mission. Internally, we respect our
               professional roles; externally, we are a family.
             </p>
           </div>
           <div className="text_block secondary">
             <p>
-              Our members, known individually as <strong>'Yesian'</strong> and 
-              collectively as the <strong>'YES Team'</strong>, are led by our 
-              visionary founder, <strong>Mr. Shaukath Bukhari</strong>. 
-              Out of our 875 members, we highlight those who have 
-              sacrificed by working away from their home states to provide 
+              Our members, known individually as <strong>'Yesian'</strong> and
+              collectively as the <strong>'YES Team'</strong>, are led by our
+              visionary founder, <strong>Mr. Shaukath Bukhari</strong>.
+              Out of our 875 members, we highlight those who have
+              sacrificed by working away from their home states to provide
               round-the-clock service.
             </p>
           </div>
@@ -43,19 +43,19 @@ const ExploreTeam = () => {
             <Image
               src="/team_photo.png"
               alt="YES Team group photo"
-         width={1400} 
-      height={600}
-      className="team_image"
-      priority
-      // This helps Next.js serve the right size to mobile vs desktop
-      sizes="(max-width: 768px) 100vw, 1400px"
+              width={1400}
+              height={600}
+              className="team_image"
+              priority
+              // This helps Next.js serve the right size to mobile vs desktop
+              sizes="(max-width: 768px) 100vw, 1400px"
             />
           </div>
-          
+
           <button className="glass_cta" onClick={handleNavigate}>
             <span>Explore Our Team</span>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         </div>

@@ -4,14 +4,15 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import "./StatCard.scss";
 
 interface StatCardProps {
-  icon: React.ReactNode;
+  icon: React.ReactNode | string;
   count: number;
   label: string;
   duration?: number;
   showPlus?: boolean;
+  iconSize?: number;
 }
 
-const StatCard: React.FC<StatCardProps> = ({ icon, count, label, duration = 2000, showPlus = true }) => {
+const StatCard: React.FC<StatCardProps> = ({ icon, count, label, duration = 2000, showPlus = true, iconSize = 48 }) => {
   const [displayedCount, setDisplayedCount] = useState(0);
   const ref = useRef<HTMLDivElement | null>(null);
   const [hasAnimated, setHasAnimated] = useState(false);
@@ -52,7 +53,18 @@ const StatCard: React.FC<StatCardProps> = ({ icon, count, label, duration = 2000
 
   return (
     <div ref={ref} className="stat_item_card">
-      <div className="stat_icon_box">{icon}</div>
+      <div className="stat_icon_box">
+        {typeof icon === "string" ? (
+          <img
+            src={icon}
+            alt=""
+            aria-hidden="true"
+            style={{ width: iconSize, height: iconSize }}
+          />
+        ) : (
+          icon
+        )}
+      </div>
       <div className="stat_content">
         <h2>{displayedCount.toLocaleString()}{showPlus ? '+' : ''}</h2>
         <p>{label}</p>

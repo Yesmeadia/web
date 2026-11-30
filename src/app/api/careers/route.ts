@@ -1,18 +1,59 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { name, email, phone, role, location, experience, message } = body;
 
     // Basic validation
-    if (!name || !email || !phone) {
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof phone !== "string" ||
+      !name.trim() ||
+      !email.trim() ||
+      !phone.trim()
+    ) {
       return NextResponse.json(
         { success: false, message: "Name, email, and phone are required fields." },
         { status: 400 }
       );
     }
+
+    const trimmedName = name.trim().replace(/[\r\n"]/g, "");
+    const trimmedEmail = email.trim().replace(/[\r\n]/g, "");
+    const trimmedPhone = phone.trim();
+    const trimmedRole = typeof role === "string" ? role.trim().replace(/[\r\n]/g, "") : "";
+    const trimmedLocation = typeof location === "string" ? location.trim() : "";
+    const trimmedExperience = typeof experience === "string" ? experience.trim() : "";
+    const trimmedMessage = typeof message === "string" ? message.trim() : "";
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      return NextResponse.json(
+        { success: false, message: "Please provide a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    const cleanName = escapeHtml(trimmedName);
+    const cleanEmail = escapeHtml(trimmedEmail);
+    const cleanPhone = escapeHtml(trimmedPhone);
+    const cleanRole = escapeHtml(trimmedRole || "Not specified");
+    const cleanLocation = escapeHtml(trimmedLocation || "Any");
+    const cleanExperience = escapeHtml(trimmedExperience || "Not specified");
+    const cleanMessage = trimmedMessage
+      ? escapeHtml(trimmedMessage).replace(/\r?\n/g, "<br>")
+      : "No additional message provided.";
 
     // Configure Nodemailer transporter if environment variables are set
     if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
@@ -27,23 +68,20 @@ export async function POST(req: Request) {
           },
         });
 
-        const safeName = String(name).trim().replace(/[\r\n"]/g, "");
-        const safeEmail = String(email).trim().replace(/[\r\n]/g, "");
-
         const mailOptions = {
           from: `"YES Careers Portal" <${process.env.SMTP_USER}>`,
           to: process.env.CONTACT_EMAIL || process.env.SMTP_USER,
-          replyTo: `"${safeName}" <${safeEmail}>`,
-          subject: `New Career Application: ${safeName} (${role || "General"})`,
+          replyTo: `"${trimmedName}" <${trimmedEmail}>`,
+          subject: `New Career Application: ${trimmedName} (${trimmedRole || "General"})`,
           html: `
             <h2>New Career Application Received</h2>
-            <p><strong>Full Name:</strong> ${name}</p>
-            <p><strong>Email Address:</strong> ${email}</p>
-            <p><strong>Phone Number:</strong> ${phone}</p>
-            <p><strong>Area of Interest / Role:</strong> ${role || "Not specified"}</p>
-            <p><strong>Preferred State / Region:</strong> ${location || "Any"}</p>
-            <p><strong>Experience Level:</strong> ${experience || "Not specified"}</p>
-            <p><strong>Portfolio / Profile / Message:</strong><br>${message || "No additional message provided."}</p>
+            <p><strong>Full Name:</strong> ${cleanName}</p>
+            <p><strong>Email Address:</strong> ${cleanEmail}</p>
+            <p><strong>Phone Number:</strong> ${cleanPhone}</p>
+            <p><strong>Area of Interest / Role:</strong> ${cleanRole}</p>
+            <p><strong>Preferred State / Region:</strong> ${cleanLocation}</p>
+            <p><strong>Experience Level:</strong> ${cleanExperience}</p>
+            <p><strong>Portfolio / Profile / Message:</strong><br>${cleanMessage}</p>
           `,
         };
 
@@ -54,13 +92,12 @@ export async function POST(req: Request) {
       }
     } else {
       console.log("Career Application Received (No SMTP configured):", {
-        name,
-        email,
-        phone,
-        role,
-        location,
-        experience,
-        message,
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
+        role: trimmedRole,
+        location: trimmedLocation,
+        experience: trimmedExperience,
       });
     }
 

@@ -1,23 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 
-function isAllowedInstagramCdn(rawUrl: string): boolean {
+const ALLOWED_HOST_PATTERN =
+  /^(?:[a-z0-9-]+\.)+(?:cdninstagram\.com|fbcdn\.net)$/;
+
+function buildSafeInstagramCdnUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "https:") return false;
+    if (parsed.protocol !== "https:") return null;
+    if (parsed.username || parsed.password || parsed.port) return null;
+
     const host = parsed.hostname.toLowerCase();
-    return (
-      host.endsWith(".cdninstagram.com") ||
-      host.endsWith(".fbcdn.net") ||
-      host === "scontent.cdninstagram.com"
-    );
+    if (!ALLOWED_HOST_PATTERN.test(host)) return null;
+
+    const safeUrl = new URL(parsed.pathname + parsed.search, `https://${host}`);
+    return safeUrl.toString();
   } catch {
-    return false;
+    return null;
   }
 }
 
 export async function GET(request: NextRequest) {
-  const targetUrl = request.nextUrl.searchParams.get("url") || "";
-  if (!isAllowedInstagramCdn(targetUrl)) {
+  const rawUrl = request.nextUrl.searchParams.get("url") || "";
+  const safeUrl = buildSafeInstagramCdnUrl(rawUrl);
+  if (!safeUrl) {
     return NextResponse.json({ error: "Invalid media URL" }, { status: 400 });
   }
 
@@ -28,11 +33,11 @@ export async function GET(request: NextRequest) {
     };
 
     const range = request.headers.get("range");
-    if (range) {
+    if (range && /^bytes=\d*-\d*$/.test(range)) {
       headers["Range"] = range;
     }
 
-    const upstream = await fetch(targetUrl, { headers });
+    const upstream = await fetch(safeUrl, { headers, redirect: "error" });
     if (!upstream.ok && upstream.status !== 206) {
       return NextResponse.json(
         { error: "Upstream media fetch failed" },

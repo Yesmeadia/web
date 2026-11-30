@@ -20,6 +20,7 @@ const MarqueeCarousal = () => {
         gradient={false}
         speed={50}
         pauseOnHover={true}
+        autoFill={true}
         loop={0}
       >
         {logos.map((logo, index) => (

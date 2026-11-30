@@ -27,11 +27,15 @@
     flex-shrink: 0;
     width: 70px;
     height: 70px;
-    border-radius: 16px;
-    background-color: rgba(165, 135, 76, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
+
+    img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
 
     @media (max-width: 768px) {
       width: 56px;

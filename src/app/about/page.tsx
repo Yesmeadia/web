@@ -2,6 +2,7 @@
 import CardGrid from "@/components/ui/CardGrid";
 import { IndiaMap } from "@/components/ui/IndiaMap";
 import MarqueeCarousal from "@/components/ui/MarqueeCarousal";
+import TestimonialShowcase from "@/components/ui/TestimonialShowcase";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -165,109 +166,15 @@ const about = () => {
       <section className="wrapper_section">
         <div className="voice_of_praise_container">
           <div className="voice_of_praise_header">
-            <h1>Voices of Praise:</h1>
-            <p>Feedback from Noted Personalities</p>
-          </div>
-
-          <div className="voice_cards_grid">
-            <div className="voice_card">
-              <p className="voice_text">
-                Our locality, Jammu and Kashmir is a challenging hilly region,
-                where reaching to remote communities is difficult. Economically
-                and educationally, these areas remain underdeveloped. So, here
-                comes the importance of organizations which can satisfy the needs
-                of people. YES India Foundation is one of such organizations which
-                proved very successful in our region. I have seen for the last 15
-                years, they have made successful interventions in the system here
-                as I have been invited in many programs as guest in the title, the
-                principal and professor of Degree College Poonch. So, their main
-                focus is to remain on the dimension of creating scientific
-                temperament among younger generation and contribute towards the
-                promotion of different culture and civilizations here. My opinion
-                about this organization is that it has done a wonderful job in
-                this challenging area.
-              </p>
-
-              <div className="voice_profile">
-                <div className="profile_img">
-                  <Image
-                    src="/feedback/prof_seyd-1.jpg"
-                    alt="Prof. Seyd Musarath Hussain Shah"
-                    fill
-                    className="profile_image"
-                  />
-                </div>
-                <div className="profile_info">
-                  <h5>Prof. Seyd Musarath Hussain Shah</h5>
-                  <p>Principal Govt. Degree College Mandi</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="voice_card">
-              <p className="voice_text">
-                At present, YES India Schools are functioning in various regions
-                of Jammu &amp; Kashmir and other states across India. In the
-                initial days of Janab Shoukat Sab’s involvement, Razaul Uloom
-                Islamia Higher Secondary School was operating as a middle school.
-                Under his visionary leadership and guidance, the school
-                transitioned from a middle school to a high school and eventually
-                earned recognition as a higher secondary school. The educational
-                system of the school is commendable, as many alumni have gone on
-                to achieve significant success, including securing prestigious
-                positions such as civil servants. The primary focus of YES India
-                Schools is to prioritize creative and exploratory learning over
-                mugging up learning.
-              </p>
-
-              <div className="voice_profile">
-                <div className="profile_img">
-                  <Image
-                    src="/feedback/mufthi.jpg"
-                    alt="Hazrath Moulana Mufthi Farooque Hussain Misbahi"
-                    fill
-                    className="profile_image"
-                  />
-                </div>
-                <div className="profile_info">
-                  <h5>Hazrath Moulana Mufthi Farooque Hussain Misbahi</h5>
-                  <p>Mufti Poonch</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="voice_see_more">
-            <div className="avatars">
-              <Image
-                src="/feedback/prof_seyd-1.jpg"
-                alt="avatar"
-                width={35}
-                height={35}
-                className="avatar"
-              />
-              <Image
-                src="/feedback/dr-shameem1.jpg"
-                alt="avatar"
-                width={35}
-                height={35}
-                className="avatar"
-              />
-              <Image
-                src="/feedback/pir-nisar.jpg"
-                alt="avatar"
-                width={35}
-                height={35}
-                className="avatar"
-              />
-              <span className="more_count">5+</span>
-            </div>
-            <Link href={"/feedback"}>
-              <button className="see_more_btn">See more</button>
-            </Link>
+            <h1>
+              Voices of Praise: <br />
+              from <span>Dignitaries</span>
+            </h1>
           </div>
         </div>
       </section>
+
+      <TestimonialShowcase />
 
       {/* States of Operation Section */}
       <section className="wrapper_section">

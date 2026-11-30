@@ -271,6 +271,7 @@
 
 //milestone section ------------------------------------>
 .milestone_section {
+  margin-top: 80px;
   margin-bottom: 100px;
   display: flex;
   justify-content: center;
@@ -323,6 +324,8 @@
     flex-direction: column;
     text-align: center;
     gap: 1.5rem;
+    margin-top: 48px;
+    margin-bottom: 60px;
 
     >div {
       flex: unset;
@@ -395,14 +398,33 @@
 
 .voice_of_praise_container {
   text-align: center;
-  padding: 4rem 1.5rem;
+  padding: 2rem 1.5rem 0;
 
-  @media (max-width:568px) {
-    padding: 16px;
-    margin-top: 30px;
+  @media (max-width: 568px) {
+    padding: 16px 16px 0;
+    margin-top: 20px;
   }
 
   .voice_of_praise_header {
+    h1 {
+      font-family: var(--font-funnel-display);
+      color: var(--paragraph-color);
+      font-weight: 600;
+      margin-bottom: 0;
+
+      span {
+        color: #2a1b64;
+      }
+
+      @media (max-width: 768px) {
+        font-size: 2rem;
+      }
+
+      @media (max-width: 480px) {
+        font-size: 1.6rem;
+      }
+    }
+
     h2 {
       color: var(--primary-color);
       font-weight: 700;
@@ -468,7 +490,17 @@
         width: 60px;
         height: 60px;
         border-radius: 50%;
-        background-color: #d9d9d9; // placeholder gray circle
+        background-color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .profile_initials {
+          color: #ffffff;
+          font-weight: 700;
+          font-size: 1rem;
+          letter-spacing: 0.04em;
+        }
 
         .profile_image {
           object-fit: cover;
