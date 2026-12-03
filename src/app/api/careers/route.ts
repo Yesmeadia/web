@@ -10,6 +10,15 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#039;");
 }
 
+function isValidEmail(email: string): boolean {
+  if (email.length > 254 || /\s/.test(email)) return false;
+  const atIndex = email.indexOf("@");
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf("@")) return false;
+  const domain = email.slice(atIndex + 1);
+  const dotIndex = domain.indexOf(".");
+  return dotIndex > 0 && dotIndex < domain.length - 1;
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -38,7 +47,7 @@ export async function POST(req: Request) {
     const trimmedExperience = typeof experience === "string" ? experience.trim() : "";
     const trimmedMessage = typeof message === "string" ? message.trim() : "";
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!isValidEmail(trimmedEmail)) {
       return NextResponse.json(
         { success: false, message: "Please provide a valid email address." },
         { status: 400 }

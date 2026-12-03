@@ -1,32 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
+import { fetchInstagramEmbedMedia } from "@/utils/instagramEmbed";
+import { extractReelId, instagramReels } from "@/utils/instagramReels";
 
-const ALLOWED_HOST_PATTERN =
-  /^(?:[a-z0-9-]+\.)+(?:cdninstagram\.com|fbcdn\.net)$/;
-
-function buildSafeInstagramCdnUrl(rawUrl: string): string | null {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "https:") return null;
-    if (parsed.username || parsed.password || parsed.port) return null;
-
-    const host = parsed.hostname.toLowerCase();
-    if (!ALLOWED_HOST_PATTERN.test(host)) return null;
-
-    const safeUrl = new URL(parsed.pathname + parsed.search, `https://${host}`);
-    return safeUrl.toString();
-  } catch {
-    return null;
-  }
-}
+const ALLOWED_REEL_IDS = new Set(
+  instagramReels
+    .map((reel) => extractReelId(reel.url))
+    .filter((id): id is string => Boolean(id))
+);
 
 export async function GET(request: NextRequest) {
-  const rawUrl = request.nextUrl.searchParams.get("url") || "";
-  const safeUrl = buildSafeInstagramCdnUrl(rawUrl);
-  if (!safeUrl) {
-    return NextResponse.json({ error: "Invalid media URL" }, { status: 400 });
+  const requestedId = request.nextUrl.searchParams.get("id") || "";
+  const kind = request.nextUrl.searchParams.get("kind") === "video" ? "video" : "thumb";
+
+  const matchedReelId = Array.from(ALLOWED_REEL_IDS).find(
+    (id) => id === requestedId
+  );
+  if (!matchedReelId) {
+    return NextResponse.json({ error: "Invalid media ID" }, { status: 400 });
   }
 
   try {
+    const { thumbnailUrl, videoUrl } = await fetchInstagramEmbedMedia(
+      matchedReelId
+    );
+    const mediaUrl = kind === "video" ? videoUrl : thumbnailUrl;
+    if (!mediaUrl) {
+      return NextResponse.json({ error: "Media not found" }, { status: 404 });
+    }
+
     const headers: HeadersInit = {
       "User-Agent":
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
       headers["Range"] = range;
     }
 
-    const upstream = await fetch(safeUrl, { headers, redirect: "error" });
+    const upstream = await fetch(mediaUrl, { headers, redirect: "error" });
     if (!upstream.ok && upstream.status !== 206) {
       return NextResponse.json(
         { error: "Upstream media fetch failed" },

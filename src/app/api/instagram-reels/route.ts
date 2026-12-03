@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fetchInstagramEmbedMedia } from "@/utils/instagramEmbed";
 import {
   extractReelId,
   instagramReels,
@@ -14,17 +15,8 @@ interface GraphMediaItem {
   permalink?: string;
 }
 
-function unescapeEmbedUrl(raw: string): string {
-  return raw
-    .replace(/\\\\\//g, "/")
-    .replace(/\\\//g, "/")
-    .replace(/\\u0025/g, "%")
-    .replace(/\\u0026/g, "&");
-}
-
-function toProxiedUrl(cdnUrl?: string): string | undefined {
-  if (!cdnUrl) return undefined;
-  return `/api/instagram-media?url=${encodeURIComponent(cdnUrl)}`;
+function toProxiedUrl(reelId: string, kind: "thumb" | "video"): string {
+  return `/api/instagram-media?id=${encodeURIComponent(reelId)}&kind=${kind}`;
 }
 
 async function fetchReelMediaFromEmbed(
@@ -33,36 +25,13 @@ async function fetchReelMediaFromEmbed(
   const reelId = extractReelId(reel.url);
   if (!reelId) return reel;
 
-  try {
-    const res = await fetch(`https://www.instagram.com/reel/${reelId}/embed/`, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      },
-      next: { revalidate: 3600 },
-    });
+  const { thumbnailUrl, videoUrl } = await fetchInstagramEmbedMedia(reelId);
 
-    if (!res.ok) return reel;
-    const html = await res.text();
-
-    const thumbMatch =
-      html.match(/\\"display_url\\":\\"([^"]+)\\"/) ||
-      html.match(/"display_url":"([^"]+)"/);
-    const videoMatch =
-      html.match(/\\"video_url\\":\\"([^"]+)\\"/) ||
-      html.match(/"video_url":"([^"]+)"/);
-
-    const rawThumb = thumbMatch ? unescapeEmbedUrl(thumbMatch[1]) : undefined;
-    const rawVideo = videoMatch ? unescapeEmbedUrl(videoMatch[1]) : undefined;
-
-    return {
-      ...reel,
-      thumbnailUrl: toProxiedUrl(rawThumb) || reel.thumbnailUrl,
-      videoUrl: toProxiedUrl(rawVideo) || reel.videoUrl,
-    };
-  } catch {
-    return reel;
-  }
+  return {
+    ...reel,
+    thumbnailUrl: thumbnailUrl ? toProxiedUrl(reelId, "thumb") : reel.thumbnailUrl,
+    videoUrl: videoUrl ? toProxiedUrl(reelId, "video") : reel.videoUrl,
+  };
 }
 
 export async function GET() {
@@ -95,8 +64,8 @@ export async function GET() {
           .map((item) => ({
             id: item.id,
             url: item.permalink || "",
-            thumbnailUrl: toProxiedUrl(item.thumbnail_url),
-            videoUrl: toProxiedUrl(item.media_url),
+            thumbnailUrl: item.thumbnail_url,
+            videoUrl: item.media_url,
           }));
 
         if (reels.length > 0) {

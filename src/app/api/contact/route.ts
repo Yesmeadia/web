@@ -47,6 +47,15 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#039;");
 }
 
+function isValidEmail(email: string): boolean {
+  if (email.length > 254 || /\s/.test(email)) return false;
+  const atIndex = email.indexOf("@");
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf("@")) return false;
+  const domain = email.slice(atIndex + 1);
+  const dotIndex = domain.indexOf(".");
+  return dotIndex > 0 && dotIndex < domain.length - 1;
+}
+
 // POST handler for contact form
 export async function POST(req: Request) {
   try {
@@ -89,7 +98,7 @@ export async function POST(req: Request) {
     if (
       trimmedName.length > 100 ||
       trimmedEmail.length > 150 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail) ||
+      !isValidEmail(trimmedEmail) ||
       trimmedMessage.length > 2000
     ) {
       return NextResponse.json(
