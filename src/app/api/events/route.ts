@@ -33,6 +33,7 @@ export async function GET(req: Request) {
         time: item.time,
         location: item.location,
         category: item.category,
+        registrationUrl: item.registrationUrl,
         status: isPastDate(endDate) ? "past" : "upcoming",
       };
     });

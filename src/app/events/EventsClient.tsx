@@ -400,11 +400,10 @@ export default function EventsClient() {
                                             <a
                                                 href={evt.registrationUrl}
                                                 target="_blank"
-                                                rel="noreferrer"
+                                                rel="noopener noreferrer"
                                                 className="btn_primary"
                                             >
                                                 Register Now
-                                                <ExternalLink size={16} />
                                             </a>
                                         </div>
                                     )}

@@ -5,6 +5,7 @@ export interface NewsItem {
   title: string;
   description: string;
   href?: string;
+  registrationUrl?: string;
   eventDate?: string;
   eventEndDate?: string;
   time?: string;
@@ -25,6 +26,7 @@ export const latestNews: NewsItem[] = [
     time: "28 – 30 Dec 2026",
     location: "YESUQ, Kerala",
     category: "Summit",
+    registrationUrl: "https://ahibba.yesindiafoundation.com",
   },
   {
     id: "principals-meet-2026",
