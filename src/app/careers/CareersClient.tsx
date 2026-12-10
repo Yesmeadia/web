@@ -1,8 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Formik, Form, Field, ErrorMessage, FormikHelpers } from "formik";
 import * as Yup from "yup";
+import indianStatesDistricts from "@/data/indianStatesDistricts.json";
+
+interface StateDistrictEntry {
+  state: string;
+  districts: string[];
+}
+
+const statesData: StateDistrictEntry[] = indianStatesDistricts.states;
+const PINCODE_API_BASE = "https://api.postalpincode.in/pincode";
+
+const STATE_ALIASES: Record<string, string> = {
+  "nct of delhi": "delhi",
+  "jammu and kashmir": "jammu and kashmir",
+  "jammu & kashmir": "jammu and kashmir",
+  orissa: "odisha",
+  pondicherry: "puducherry",
+  uttaranchal: "uttarakhand",
+  "andaman & nicobar islands": "andaman and nicobar islands",
+  "dadra & nagar haveli": "dadra and nagar haveli",
+  "daman & diu": "daman and diu",
+};
+
+function matchStateName(rawState: string, statesList: StateDistrictEntry[]): string {
+  const normalized = rawState.trim().toLowerCase();
+  const aliasTarget = STATE_ALIASES[normalized] || normalized;
+  const found = statesList.find(
+    (entry) =>
+      entry.state.toLowerCase() === normalized ||
+      entry.state.toLowerCase() === aliasTarget ||
+      entry.state.toLowerCase().replace(/&/g, "and") === aliasTarget.replace(/&/g, "and")
+  );
+  return found ? found.state : rawState.trim();
+}
+
+function matchDistrictName(
+  rawDistrict: string,
+  districts: string[]
+): string {
+  const normalized = rawDistrict.trim().toLowerCase();
+  const found = districts.find((d) => d.toLowerCase() === normalized);
+  return found || rawDistrict.trim();
+}
 
 interface CareerFormValues {
   name: string;
@@ -12,6 +54,10 @@ interface CareerFormValues {
   location: string;
   experience: string;
   message: string;
+  address: string;
+  district: string;
+  pincode: string;
+  state: string;
 }
 
 export default function CareersClient() {
@@ -24,6 +70,69 @@ export default function CareersClient() {
     message: "",
     type: "success",
   });
+
+  const [pincodeStatus, setPincodeStatus] = useState<{
+    state: "idle" | "loading" | "success" | "error";
+    message: string;
+  }>({ state: "idle", message: "" });
+  const pincodeAbortRef = useRef<AbortController | null>(null);
+
+  const lookupPincode = async (
+    pin: string,
+    setFieldValue: (field: string, value: string, shouldValidate?: boolean) => void
+  ) => {
+    if (pincodeAbortRef.current) {
+      pincodeAbortRef.current.abort();
+    }
+
+    if (!/^\d{6}$/.test(pin)) {
+      setPincodeStatus({ state: "idle", message: "" });
+      return;
+    }
+
+    const controller = new AbortController();
+    pincodeAbortRef.current = controller;
+    setPincodeStatus({ state: "loading", message: "Looking up pincode..." });
+
+    try {
+      const res = await fetch(`${PINCODE_API_BASE}/${pin}`, {
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        throw new Error("Pincode lookup failed");
+      }
+      const data = await res.json();
+      const firstResult = Array.isArray(data) ? data[0] : null;
+      const postOffice =
+        firstResult?.Status === "Success" && Array.isArray(firstResult?.PostOffice)
+          ? firstResult.PostOffice[0]
+          : null;
+
+      if (postOffice?.State && postOffice?.District) {
+        const matchedState = matchStateName(postOffice.State, statesData);
+        const stateEntry = statesData.find((s) => s.state === matchedState);
+        const matchedDistrict = stateEntry
+          ? matchDistrictName(postOffice.District, stateEntry.districts)
+          : postOffice.District.trim();
+
+        setFieldValue("state", matchedState, true);
+        setFieldValue("district", matchedDistrict, true);
+        setPincodeStatus({ state: "idle", message: "" });
+      } else {
+        setPincodeStatus({
+          state: "error",
+          message: "Pincode not found. Please select State & District manually.",
+        });
+      }
+    } catch (err: unknown) {
+      if ((err as { name?: string })?.name !== "AbortError") {
+        setPincodeStatus({
+          state: "error",
+          message: "Could not verify pincode. Please select State & District manually.",
+        });
+      }
+    }
+  };
 
   const validationSchema = Yup.object().shape({
     name: Yup.string()
@@ -38,6 +147,18 @@ export default function CareersClient() {
     role: Yup.string().required("Please select your area of interest"),
     location: Yup.string().required("Please select a preferred region"),
     experience: Yup.string().required("Please select your experience level"),
+    address: Yup.string()
+      .min(5, "Address must be at least 5 characters")
+      .required("Address is required"),
+    district: Yup.string()
+      .min(2, "District must be at least 2 characters")
+      .required("District is required"),
+    pincode: Yup.string()
+      .matches(/^\d{6}$/, "Please enter a valid 6-digit pincode")
+      .required("Pincode is required"),
+    state: Yup.string()
+      .min(2, "State must be at least 2 characters")
+      .required("State is required"),
     message: Yup.string()
       .max(400, "Brief bio or link cannot exceed 400 characters"),
   });
@@ -64,6 +185,7 @@ export default function CareersClient() {
             "Your profile has been submitted successfully! Our HR team will reach out.",
         });
         resetForm();
+        setPincodeStatus({ state: "idle", message: "" });
       } else {
         setPopup({
           show: true,
@@ -349,153 +471,284 @@ export default function CareersClient() {
               role: "",
               location: "",
               experience: "",
+              address: "",
+              district: "",
+              pincode: "",
+              state: "",
               message: "",
             }}
             validationSchema={validationSchema}
             onSubmit={handleSubmit}
           >
-            {({ isSubmitting, errors, touched, values }) => (
-              <Form className="careers_form">
-                {/* ROW 1: NAME & EMAIL */}
-                <div className="form_row">
-                  <div className="input_group">
-                    <label htmlFor="name">Full Name *</label>
-                    <Field
-                      id="name"
-                      type="text"
-                      name="name"
-                      placeholder="Name"
-                      className={errors.name && touched.name ? "input_error" : ""}
-                    />
-                    <ErrorMessage name="name" component="div" className="error_text" />
-                  </div>
+            {({ isSubmitting, errors, touched, values, setFieldValue }) => {
+              const selectedStateEntry = statesData.find(
+                (entry) => entry.state === values.state
+              );
+              const baseDistricts = selectedStateEntry?.districts ?? [];
+              const districtOptions =
+                values.district && !baseDistricts.includes(values.district)
+                  ? [values.district, ...baseDistricts]
+                  : baseDistricts;
 
-                  <div className="input_group">
-                    <label htmlFor="email">Email Address *</label>
-                    <Field
-                      id="email"
-                      type="email"
-                      name="email"
-                      placeholder="Email"
-                      className={errors.email && touched.email ? "input_error" : ""}
-                    />
-                    <ErrorMessage name="email" component="div" className="error_text" />
-                  </div>
-                </div>
+              return (
+                <Form className="careers_form">
+                  {/* ROW 1: NAME & EMAIL */}
+                  <div className="form_row">
+                    <div className="input_group">
+                      <label htmlFor="name">Full Name *</label>
+                      <Field
+                        id="name"
+                        type="text"
+                        name="name"
+                        placeholder="Name"
+                        className={errors.name && touched.name ? "input_error" : ""}
+                      />
+                      <ErrorMessage name="name" component="div" className="error_text" />
+                    </div>
 
-                {/* ROW 2: PHONE & ROLE */}
-                <div className="form_row">
-                  <div className="input_group">
-                    <label htmlFor="phone">Phone / WhatsApp Number *</label>
-                    <Field
-                      id="phone"
-                      type="tel"
-                      name="phone"
-                      placeholder="Phone Number"
-                      className={errors.phone && touched.phone ? "input_error" : ""}
-                    />
-                    <ErrorMessage name="phone" component="div" className="error_text" />
-                  </div>
-
-                  <div className="input_group">
-                    <label htmlFor="role">Area of Interest / Role *</label>
-                    <Field
-                      as="select"
-                      id="role"
-                      name="role"
-                      className={errors.role && touched.role ? "input_error" : ""}
-                    >
-                      <option value="">Select an area of interest</option>
-                      <option value="Teaching Faculty / Subject Teacher">Teaching Faculty / Subject Teacher</option>
-                      <option value="Academic Coordinator">Academic Coordinator</option>
-                      <option value="Center Administrator / Principal">Center Administrator / Principal</option>
-                      <option value="Student Welfare & Counselor">Student Welfare & Counselor</option>
-                      <option value="Institutional Operations & Logistics">Institutional Operations & Logistics</option>
-                      <option value="Finance & Accounts">Finance & Accounts</option>
-                      <option value="Other Humanitarian / Social Work">Other Humanitarian / Social Work</option>
-                    </Field>
-                    <ErrorMessage name="role" component="div" className="error_text" />
-                  </div>
-                </div>
-
-                {/* ROW 3: LOCATION & EXPERIENCE */}
-                <div className="form_row">
-                  <div className="input_group">
-                    <label htmlFor="location">Preferred Location / State *</label>
-                    <Field
-                      as="select"
-                      id="location"
-                      name="location"
-                      className={errors.location && touched.location ? "input_error" : ""}
-                    >
-                      <option value="">Select location preference</option>
-                      <option value="Any State (Flexible / Open to Relocation)">Any State (Flexible / Open to Relocation)</option>
-                      <option value="Andhra Pradesh">Andhra Pradesh</option>
-                      <option value="Bihar">Bihar</option>
-                      <option value="Delhi">Delhi</option>
-                      <option value="Karnataka">Karnataka</option>
-                      <option value="Kerelam">Kerelam</option>
-                      <option value="Maharashtra">Maharashtra</option>
-                      <option value="Rajasthan">Rajasthan</option>
-                      <option value="West Bengal">West Bengal</option>
-                      <option value="Jammu & Kashmir">Jammu & Kashmir</option>
-                    </Field>
-                    <ErrorMessage name="location" component="div" className="error_text" />
-                  </div>
-
-                  <div className="input_group">
-                    <label htmlFor="experience">Years of Experience *</label>
-                    <Field
-                      as="select"
-                      id="experience"
-                      name="experience"
-                      className={errors.experience && touched.experience ? "input_error" : ""}
-                    >
-                      <option value="">Select experience</option>
-                      <option value="Fresher / Entry Level">Fresher / Entry Level</option>
-                      <option value="1 - 3 Years">1 - 3 Years</option>
-                      <option value="3 - 5 Years">3 - 5 Years</option>
-                      <option value="5+ Years">5+ Years</option>
-                      <option value="10+ Years (Senior / Leadership)">10+ Years (Senior / Leadership)</option>
-                    </Field>
-                    <ErrorMessage name="experience" component="div" className="error_text" />
-                  </div>
-                </div>
-
-                {/* ROW 4: BIO / PORTFOLIO / RESUME LINK */}
-                <div className="input_group">
-                  <label htmlFor="message">Brief Introduction / Resume Link / LinkedIn Profile</label>
-                  <div className="message_wrapper">
-                    <Field
-                      as="textarea"
-                      id="message"
-                      name="message"
-                      rows={4}
-                      maxLength={400}
-                      placeholder="Share a brief overview of your qualifications, teaching subjects, or paste a link to your Google Drive resume / LinkedIn profile."
-                      className={errors.message && touched.message ? "input_error" : ""}
-                    />
-                    <div className={`char_count ${values.message.length >= 400 ? "limit_reached" : ""}`}>
-                      {values.message.length}/400
+                    <div className="input_group">
+                      <label htmlFor="email">Email Address *</label>
+                      <Field
+                        id="email"
+                        type="email"
+                        name="email"
+                        placeholder="Email"
+                        className={errors.email && touched.email ? "input_error" : ""}
+                      />
+                      <ErrorMessage name="email" component="div" className="error_text" />
                     </div>
                   </div>
-                  <ErrorMessage name="message" component="div" className="error_text" />
-                </div>
 
-                {/* SUBMIT BUTTON */}
-                <div className="submit_btn_wrapper">
-                  <button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? (
-                      "Submitting Application..."
+                  {/* ROW 2: PHONE & ROLE */}
+                  <div className="form_row">
+                    <div className="input_group">
+                      <label htmlFor="phone">Phone / WhatsApp Number *</label>
+                      <Field
+                        id="phone"
+                        type="tel"
+                        name="phone"
+                        placeholder="Phone Number"
+                        className={errors.phone && touched.phone ? "input_error" : ""}
+                      />
+                      <ErrorMessage name="phone" component="div" className="error_text" />
+                    </div>
+
+                    <div className="input_group">
+                      <label htmlFor="role">Area of Interest / Role *</label>
+                      <Field
+                        as="select"
+                        id="role"
+                        name="role"
+                        className={errors.role && touched.role ? "input_error" : ""}
+                      >
+                        <option value="">Select an area of interest</option>
+                        <option value="Teaching Faculty / Subject Teacher">Teaching Faculty / Subject Teacher</option>
+                        <option value="Academic Coordinator">Academic Coordinator</option>
+                        <option value="Center Administrator / Principal">Center Administrator / Principal</option>
+                        <option value="Student Welfare & Counselor">Student Welfare & Counselor</option>
+                        <option value="Institutional Operations & Logistics">Institutional Operations & Logistics</option>
+                        <option value="Finance & Accounts">Finance & Accounts</option>
+                        <option value="Other Humanitarian / Social Work">Other Humanitarian / Social Work</option>
+                      </Field>
+                      <ErrorMessage name="role" component="div" className="error_text" />
+                    </div>
+                  </div>
+
+                  {/* ROW 3: LOCATION & EXPERIENCE */}
+                  <div className="form_row">
+                    <div className="input_group">
+                      <label htmlFor="location">Preferred Location / State *</label>
+                      <Field
+                        as="select"
+                        id="location"
+                        name="location"
+                        className={errors.location && touched.location ? "input_error" : ""}
+                      >
+                        <option value="">Select location preference</option>
+                        <option value="Any State (Flexible / Open to Relocation)">Any State (Flexible / Open to Relocation)</option>
+                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                        <option value="Bihar">Bihar</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Kerelam">Kerelam</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Rajasthan">Rajasthan</option>
+                        <option value="West Bengal">West Bengal</option>
+                        <option value="Jammu & Kashmir">Jammu & Kashmir</option>
+                      </Field>
+                      <ErrorMessage name="location" component="div" className="error_text" />
+                    </div>
+
+                    <div className="input_group">
+                      <label htmlFor="experience">Years of Experience *</label>
+                      <Field
+                        as="select"
+                        id="experience"
+                        name="experience"
+                        className={errors.experience && touched.experience ? "input_error" : ""}
+                      >
+                        <option value="">Select experience</option>
+                        <option value="Fresher / Entry Level">Fresher / Entry Level</option>
+                        <option value="1 - 3 Years">1 - 3 Years</option>
+                        <option value="3 - 5 Years">3 - 5 Years</option>
+                        <option value="5+ Years">5+ Years</option>
+                        <option value="10+ Years (Senior / Leadership)">10+ Years (Senior / Leadership)</option>
+                      </Field>
+                      <ErrorMessage name="experience" component="div" className="error_text" />
+                    </div>
+                  </div>
+
+                  {/* ROW 4: ADDRESS */}
+                  <div className="input_group">
+                    <label htmlFor="address">Address *</label>
+                    <Field
+                      id="address"
+                      type="text"
+                      name="address"
+                      placeholder="House / Street / Locality"
+                      className={errors.address && touched.address ? "input_error" : ""}
+                    />
+                    <ErrorMessage name="address" component="div" className="error_text" />
+                  </div>
+
+                  {/* ROW 5: PINCODE & DISTRICT */}
+                  <div className="form_row">
+                    <div className="input_group">
+                      <label htmlFor="pincode">Pincode *</label>
+                      <Field
+                        id="pincode"
+                        type="text"
+                        name="pincode"
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder="6-digit Pincode"
+                        className={errors.pincode && touched.pincode ? "input_error" : ""}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                          const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 6);
+                          setFieldValue("pincode", digitsOnly);
+                          lookupPincode(digitsOnly, setFieldValue);
+                        }}
+                      />
+                      {pincodeStatus.state !== "idle" && (
+                        <div
+                          className={pincodeStatus.state === "error" ? "error_text" : ""}
+                          style={
+                            pincodeStatus.state !== "error"
+                              ? { fontSize: "0.8rem", marginTop: "4px", color: "#2b6cb0" }
+                              : undefined
+                          }
+                        >
+                          {pincodeStatus.message}
+                        </div>
+                      )}
+                      <ErrorMessage name="pincode" component="div" className="error_text" />
+                    </div>
+
+                    <div className="input_group">
+                      <label htmlFor="district">District *</label>
+                      {statesData.length > 0 ? (
+                        <Field
+                          as="select"
+                          id="district"
+                          name="district"
+                          disabled={!values.state}
+                          className={errors.district && touched.district ? "input_error" : ""}
+                        >
+                          <option value="">
+                            {values.state ? "Select district" : "Select state first or enter pincode"}
+                          </option>
+                          {districtOptions.map((dist) => (
+                            <option key={dist} value={dist}>
+                              {dist}
+                            </option>
+                          ))}
+                        </Field>
+                      ) : (
+                        <Field
+                          id="district"
+                          type="text"
+                          name="district"
+                          placeholder="District"
+                          className={errors.district && touched.district ? "input_error" : ""}
+                        />
+                      )}
+                      <ErrorMessage name="district" component="div" className="error_text" />
+                    </div>
+                  </div>
+
+                  {/* ROW 6: STATE */}
+                  <div className="input_group">
+                    <label htmlFor="state">State *</label>
+                    {statesData.length > 0 ? (
+                      <Field
+                        as="select"
+                        id="state"
+                        name="state"
+                        className={errors.state && touched.state ? "input_error" : ""}
+                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                          const nextState = e.target.value;
+                          setFieldValue("state", nextState);
+                          setFieldValue("district", "");
+                        }}
+                      >
+                        <option value="">Select state</option>
+                        {values.state &&
+                          !statesData.some((s) => s.state === values.state) && (
+                            <option value={values.state}>{values.state}</option>
+                          )}
+                        {statesData.map((entry) => (
+                          <option key={entry.state} value={entry.state}>
+                            {entry.state}
+                          </option>
+                        ))}
+                      </Field>
                     ) : (
-                      <>
-                        <span>Submit Application</span>
-                      </>
+                      <Field
+                        id="state"
+                        type="text"
+                        name="state"
+                        placeholder="State"
+                        className={errors.state && touched.state ? "input_error" : ""}
+                      />
                     )}
-                  </button>
-                </div>
-              </Form>
-            )}
+                    <ErrorMessage name="state" component="div" className="error_text" />
+                  </div>
+
+                  {/* ROW 7: BIO / PORTFOLIO / RESUME LINK */}
+                  <div className="input_group">
+                    <label htmlFor="message">Brief Introduction / Resume Link / LinkedIn Profile</label>
+                    <div className="message_wrapper">
+                      <Field
+                        as="textarea"
+                        id="message"
+                        name="message"
+                        rows={4}
+                        maxLength={400}
+                        placeholder="Share a brief overview of your qualifications, teaching subjects, or paste a link to your Google Drive resume / LinkedIn profile."
+                        className={errors.message && touched.message ? "input_error" : ""}
+                      />
+                      <div className={`char_count ${values.message.length >= 400 ? "limit_reached" : ""}`}>
+                        {values.message.length}/400
+                      </div>
+                    </div>
+                    <ErrorMessage name="message" component="div" className="error_text" />
+                  </div>
+
+                  {/* SUBMIT BUTTON */}
+                  <div className="submit_btn_wrapper">
+                    <button type="submit" disabled={isSubmitting}>
+                      {isSubmitting ? (
+                        "Submitting Application..."
+                      ) : (
+                        <>
+                          <span>Submit Application</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </Form>
+              );
+            }}
           </Formik>
         </div>
       </section>

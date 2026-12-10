@@ -13,9 +13,16 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.cyberduce.com",
+      },
+    ],
   },
   turbopack: {
     root: path.resolve(__dirname),

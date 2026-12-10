@@ -1,4 +1,5 @@
 "use client";
+import { label } from "framer-motion/client";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,6 +15,7 @@ const navLinks = [
   { href: "/careers", label: "Careers" },
   { href: "/alumni", label: "Alumni" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/achievements", label: "Achievements" },
   { href: "/feedback", label: "Feedback" },
 ];
 
@@ -50,9 +52,8 @@ const Footer = () => {
                 <li key={list.href}>
                   <Link
                     href={list.href}
-                    className={`nav_link ${
-                      pathname === list.href ? "active" : ""
-                    }`}
+                    className={`nav_link ${pathname === list.href ? "active" : ""
+                      }`}
                   >
                     {list.label}
                   </Link>

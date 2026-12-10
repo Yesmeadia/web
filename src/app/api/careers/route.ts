@@ -22,7 +22,19 @@ function isValidEmail(email: string): boolean {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, email, phone, role, location, experience, message } = body;
+    const {
+      name,
+      email,
+      phone,
+      role,
+      location,
+      experience,
+      address,
+      district,
+      pincode,
+      state,
+      message,
+    } = body;
 
     // Basic validation
     if (
@@ -45,6 +57,10 @@ export async function POST(req: Request) {
     const trimmedRole = typeof role === "string" ? role.trim().replace(/[\r\n]/g, "") : "";
     const trimmedLocation = typeof location === "string" ? location.trim() : "";
     const trimmedExperience = typeof experience === "string" ? experience.trim() : "";
+    const trimmedAddress = typeof address === "string" ? address.trim() : "";
+    const trimmedDistrict = typeof district === "string" ? district.trim() : "";
+    const trimmedPincode = typeof pincode === "string" ? pincode.trim() : "";
+    const trimmedState = typeof state === "string" ? state.trim() : "";
     const trimmedMessage = typeof message === "string" ? message.trim() : "";
 
     if (!isValidEmail(trimmedEmail)) {
@@ -60,6 +76,10 @@ export async function POST(req: Request) {
     const cleanRole = escapeHtml(trimmedRole || "Not specified");
     const cleanLocation = escapeHtml(trimmedLocation || "Any");
     const cleanExperience = escapeHtml(trimmedExperience || "Not specified");
+    const cleanAddress = escapeHtml(trimmedAddress || "Not provided");
+    const cleanDistrict = escapeHtml(trimmedDistrict || "Not provided");
+    const cleanPincode = escapeHtml(trimmedPincode || "Not provided");
+    const cleanState = escapeHtml(trimmedState || "Not provided");
     const cleanMessage = trimmedMessage
       ? escapeHtml(trimmedMessage).replace(/\r?\n/g, "<br>")
       : "No additional message provided.";
@@ -90,6 +110,10 @@ export async function POST(req: Request) {
             <p><strong>Area of Interest / Role:</strong> ${cleanRole}</p>
             <p><strong>Preferred State / Region:</strong> ${cleanLocation}</p>
             <p><strong>Experience Level:</strong> ${cleanExperience}</p>
+            <p><strong>Address:</strong> ${cleanAddress}</p>
+            <p><strong>District:</strong> ${cleanDistrict}</p>
+            <p><strong>Pincode:</strong> ${cleanPincode}</p>
+            <p><strong>State:</strong> ${cleanState}</p>
             <p><strong>Portfolio / Profile / Message:</strong><br>${cleanMessage}</p>
           `,
         };
@@ -107,6 +131,10 @@ export async function POST(req: Request) {
         role: trimmedRole,
         location: trimmedLocation,
         experience: trimmedExperience,
+        address: trimmedAddress,
+        district: trimmedDistrict,
+        pincode: trimmedPincode,
+        state: trimmedState,
       });
     }
 
