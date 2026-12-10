@@ -29,7 +29,7 @@ export const achievementPosters: AchievementPoster[] = [
   {
     id: "air1",
     name: "Zaheer Ahmed Chouhan",
-    achievement: "All India Rank 01 — Class XI Entrance Examination 2026 (AMU)",
+    achievement: "AIR 1 — Class XI Entrance Examination 2026 (AMU)",
     schoolName: "Yaseen English School, Arai, J&K",
     imageUrl: `${R2_BASE_URL}/posters/zaheer.jpeg`,
     alt: "Zaheer Ahmed Chouhan - All India Rank 01 in Class XI Entrance Examination 2026 (AMU) Achievement Poster",
