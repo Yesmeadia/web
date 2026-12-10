@@ -26,4 +26,12 @@ export const achievementPosters: AchievementPoster[] = [
     imageUrl: `${R2_BASE_URL}/posters/neet.jpeg`,
     alt: "Mohd Adnan Zahoor Khan - NEET 2026 Success Achievement Poster",
   },
+  {
+    id: "air1",
+    name: "Zaheer Ahmed Chouhan",
+    achievement: "All India Rank 01 — Class XI Entrance Examination 2026 (AMU)",
+    schoolName: "Yaseen English School, Arai, J&K",
+    imageUrl: `${R2_BASE_URL}/posters/zaheer.jpeg`,
+    alt: "Zaheer Ahmed Chouhan - All India Rank 01 in Class XI Entrance Examination 2026 (AMU) Achievement Poster",
+  },
 ];
