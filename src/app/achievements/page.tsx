@@ -6,6 +6,26 @@ export const metadata: Metadata = {
   title: "Achievements | YES India Foundation",
   description:
     "Explore student achievements and competitive examination milestones at YES India Foundation.",
+  openGraph: {
+    title: "Achievements | YES India Foundation",
+    description:
+      "Explore student achievements and competitive examination milestones at YES India Foundation.",
+    url: "/achievements",
+    siteName: "YES INDIA FOUNDATION",
+    images: [
+      {
+        url: "/logo.png",
+        alt: "YES INDIA FOUNDATION Achievements",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "Achievements | YES India Foundation",
+    description:
+      "Explore student achievements and competitive examination milestones at YES India Foundation.",
+    images: ["/logo.png"],
+  },
 };
 
 export default function AchievementsPage() {

@@ -21,9 +21,7 @@ export const metadata: Metadata = {
     siteName: "YES INDIA FOUNDATION",
     images: [
       {
-        url: "/yes-india-og.png",
-        width: 1200,
-        height: 630,
+        url: "/logo.png",
         alt: "YES INDIA FOUNDATION Careers",
       },
     ],

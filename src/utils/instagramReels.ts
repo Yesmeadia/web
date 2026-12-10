@@ -31,22 +31,22 @@ export const instagramReels: InstagramReelItem[] = [
   },
   {
     id: "reel-2",
-    url: "https://www.instagram.com/yes_india_foundation_/reel/DgpiXBCy4fY/",
+    url: "https://www.instagram.com/yes_india_foundation_/reel/DgwzSywRErK/",
   },
   {
     id: "reel-3",
-    url: "https://www.instagram.com/yes_india_foundation_/reel/DgkbELTvlDE/",
+    url: "https://www.instagram.com/yes_india_foundation_/reel/DgwxK47PTYc/",
   },
   {
     id: "reel-4",
-    url: "https://www.instagram.com/yes_india_foundation_/reel/Dgh8T8CzmlN/",
+    url: "https://www.instagram.com/yes_india_foundation_/reel/DgsFG8bTetx/",
   },
   {
     id: "reel-5",
-    url: "https://www.instagram.com/yes_india_foundation_/reel/Dghtt-7TiEq/",
+    url: "https://www.instagram.com/yes_india_foundation_/reel/DgrwkLxNZJM/",
   },
   {
     id: "reel-6",
-    url: "https://www.instagram.com/yes_india_foundation_/reel/Dge9CGZTdek/",
+    url: "https://www.instagram.com/yes_india_foundation_/reel/DgpiXBCy4fY/",
   },
 ];

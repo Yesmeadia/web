@@ -1,0 +1,109 @@
+.school_target_container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  background: #ffffff;
+  padding: 30px 20px;
+  border-radius: 16px;
+  margin-top: 60px;
+
+  @media (max-width: 768px) {
+    margin: 40px 0px;
+    padding: 20px 10px;
+  }
+
+  .text_content {
+    flex: 0.45;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    h2 {
+      font-size: clamp(2.4rem, 3.2vw, 3.2rem);
+      font-weight: 700;
+      color: #2a1b63;
+      margin-bottom: 0.85rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+
+      @media (max-width: 768px) {
+        font-size: 2rem;
+      }
+    }
+
+    p {
+      font-size: 16px !important;
+      color: #555555;
+      line-height: 1.6 !important;
+      max-width: 340px;
+
+      @media (max-width: 768px) {
+        font-size: 14px !important;
+      }
+    }
+  }
+
+  .chart_container {
+    flex: 0.55;
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .recharts-cartesian-axis-line {
+    display: none !important;
+  }
+
+  .recharts-cartesian-grid-vertical {
+    display: none !important;
+  }
+
+  .recharts-cartesian-grid-horizontal line {
+    stroke: rgba(42, 27, 99, 0.12) !important;
+    stroke-width: 1px !important;
+  }
+
+  .recharts-legend-item-text {
+    fill: #1f1d2b !important;
+    color: #1f1d2b !important;
+    font-size: 0.9rem !important;
+    font-weight: 500;
+  }
+
+  .recharts-label-list text {
+    fill: #1f1d2b !important;
+    font-weight: 600;
+  }
+
+  .recharts-cartesian-axis-tick-value {
+    fill: #1f1d2b !important;
+  }
+
+  @media (max-width: 900px) {
+    flex-direction: column;
+    text-align: center;
+    gap: 30px;
+
+    .text_content {
+      flex: unset;
+      max-width: 100%;
+      align-items: center;
+      text-align: center;
+
+      p {
+        max-width: 100%;
+      }
+    }
+
+    .chart_container {
+      width: 100%;
+      min-height: 320px;
+    }
+  }
+}

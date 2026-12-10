@@ -76,7 +76,7 @@
           width: 100%;
           display: flex;
           justify-content: center;
-          transform-origin: 50% -10px;
+          transform-origin: 50% 13px;
           animation: leafSwing 5.5s ease-in-out infinite;
           will-change: transform;
 
@@ -100,23 +100,15 @@
           animation-delay: -0.9s;
         }
 
-        .pin_icon {
-          position: absolute;
-          top: -14px;
-          left: 50%;
-          transform: translateX(-50%) rotate(-4deg);
-          z-index: 3;
-          filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
-        }
-
         .image_box {
+          position: relative;
           width: 100%;
           max-width: 284px;
           background: #fff;
           border-radius: 18px;
           box-shadow: 0 10px 25px rgba(42, 27, 99, 0.12);
-          overflow: hidden;
-          padding: 12px 12px 16px 12px;
+          overflow: visible;
+          padding: 26px 12px 16px 12px;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -124,17 +116,56 @@
           border: 2px solid transparent;
           transition: all 0.3s ease;
 
+          .pin_hole {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: radial-gradient(
+              circle at 40% 35%,
+              #d8d5e4 0%,
+              #8f8aa1 55%,
+              #4c465f 100%
+            );
+            box-shadow:
+              inset 0 2px 3px rgba(0, 0, 0, 0.45),
+              0 1px 0 rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(42, 27, 99, 0.18);
+            z-index: 2;
+            pointer-events: none;
+          }
+
+          .pin_icon {
+            position: absolute;
+            top: 13.5px;
+            left: 50%;
+            width: 32px;
+            height: 32px;
+            transform: translate(-68%, -38%);
+            z-index: 4;
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
+            pointer-events: none;
+          }
+
           &:hover {
             border-color: #2a1b63;
             box-shadow: 0 16px 40px rgba(42, 27, 99, 0.25);
           }
 
-          img {
+          .image_frame {
             width: 100%;
-            height: auto;
-            display: block;
             border-radius: 12px;
-            object-fit: cover;
+            overflow: hidden;
+
+            img {
+              width: 100%;
+              height: auto;
+              display: block;
+              object-fit: cover;
+            }
           }
 
           p {
@@ -156,7 +187,7 @@
 
         .image_box {
           transform: rotate(7.9deg);
-          img {
+          .image_frame img {
             transform: rotate(-7.9deg) scale(1.14);
           }
         }
@@ -168,7 +199,7 @@
 
         .image_box {
           transform: rotate(4.9deg);
-          img {
+          .image_frame img {
             transform: rotate(-4.9deg) scale(1.1);
           }
         }
@@ -180,7 +211,7 @@
 
         .image_box {
           transform: rotate(-5deg);
-          img {
+          .image_frame img {
             transform: rotate(5deg) scale(1.1);
           }
         }
@@ -193,7 +224,7 @@
 
         .image_box {
           transform: rotate(4.9deg);
-          img {
+          .image_frame img {
             transform: rotate(-4.9deg) scale(1.1);
           }
         }
@@ -206,7 +237,7 @@
 
         .image_box {
           transform: rotate(-5deg);
-          img {
+          .image_frame img {
             transform: rotate(5deg) scale(1.1);
           }
         }
@@ -218,7 +249,7 @@
 
         .image_box {
           transform: rotate(7.9deg);
-          img {
+          .image_frame img {
             transform: rotate(-7.9deg) scale(1.14);
           }
         }
@@ -230,7 +261,7 @@
 
         .image_box {
           transform: rotate(4.9deg);
-          img {
+          .image_frame img {
             transform: rotate(-4.9deg) scale(1.1);
           }
         }
@@ -242,7 +273,7 @@
 
         .image_box {
           transform: rotate(-5deg);
-          img {
+          .image_frame img {
             transform: rotate(5deg) scale(1.1);
           }
         }
@@ -255,7 +286,7 @@
 
         .image_box {
           transform: rotate(4.9deg);
-          img {
+          .image_frame img {
             transform: rotate(-4.9deg) scale(1.1);
           }
         }
@@ -308,24 +339,26 @@
         }
 
         .moment_card {
-          .pin_icon {
-            // Scale down pin for smaller cards
-            width: 22px;
-            height: 22px;
-            top: -10px;
-          }
-
           .image_box {
             width: 100%;
             max-width: 100%;
-            padding: 8px 8px 12px 8px;
+            padding: 18px 8px 12px 8px;
             border-radius: 12px;
             box-shadow: 0 5px 15px rgba(42, 27, 99, 0.08);
 
-            img {
-              width: 100%;
-              height: auto;
-              display: block;
+            .pin_hole {
+              top: 5px;
+              width: 8px;
+              height: 8px;
+            }
+
+            .pin_icon {
+              width: 22px;
+              height: 22px;
+              top: 9px;
+            }
+
+            .image_frame {
               border-radius: 8px;
             }
 
@@ -343,7 +376,7 @@
         .moment_card {
           .image_box {
             width: 100%;
-            padding: 0.5rem;
+            padding: 18px 0.5rem 0.75rem;
           }
         }
       }
@@ -354,9 +387,9 @@
 @keyframes leafSwing {
   0%,
   100% {
-    transform: rotate(-2.5deg) translateX(-3px);
+    transform: rotate(-2deg);
   }
   50% {
-    transform: rotate(2.5deg) translateX(3px);
+    transform: rotate(2deg);
   }
 }

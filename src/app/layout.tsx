@@ -27,22 +27,34 @@ export const metadata: Metadata = {
     "Youth empowerment",
     "Charity India",
   ],
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/logo.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/logo.png",
+  },
   openGraph: {
     title: "YES INDIA FOUNDATION | YES India Makes an excellent India",
     description:
       "A trusted NGO focused on education, healthcare, empowerment, and community development across India. YES India Foundation works to build a better future.",
-    url: "https://web.yesindiafoundation.com",
     siteName: "YES INDIA FOUNDATION",
     images: [
       {
-        url: "/yes-india-og.png",
-        width: 1200,
-        height: 630,
+        url: "/logo.png",
         alt: "YES INDIA FOUNDATION",
       },
     ],
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "YES INDIA FOUNDATION | YES India Makes an excellent India",
+    description:
+      "A trusted NGO focused on education, healthcare, empowerment, and community development across India. YES India Foundation works to build a better future.",
+    images: ["/logo.png"],
   },
 };
 
