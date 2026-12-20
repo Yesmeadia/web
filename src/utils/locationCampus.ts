@@ -200,9 +200,9 @@ const rawCampuses = [
     url: "",
   },
   {
-    image: "/institutions/doda/",
+    image: "/institutions/doda/yeslittle.jpeg",
     location: "YES LITTLE ANGEL ACADEMY - BATHRI, DODA, JAMMU & KASHMIR ",
-    url: "",
+    url: "https://www.youtube.com/watch?v=mr16rrFKPXI",
   },
 ];
 
